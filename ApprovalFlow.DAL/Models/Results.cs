@@ -1,0 +1,16 @@
+using System.Text.Json;
+namespace ApprovalFlow.DAL.Models;
+public sealed record UserInfo(string PublicID,string FullName,string Username,bool IsActive,string Role);
+public sealed record LoginUser(string PublicID,string FullName,string Username,bool IsActive,string Role,string PasswordHash);
+public sealed record RotationResult(string Outcome,string? PublicID,string? Role);
+public sealed record RequestTypeInfo(string PublicID,string Code,string Name,bool IsActive);
+public sealed record WorkflowVersion(string PublicID,string Name,int Version,bool IsActive,DateTime CreatedAt,DateTime? PublishedAt);
+public sealed record WorkflowInfo(string PublicID,string RequestTypePublicID,string Name,int Version,bool IsActive,DateTime CreatedAt,DateTime? PublishedAt);
+public sealed record WorkflowStep(int StepOrder,string Name,string ApproverPublicID);
+public sealed record RequestInfo(string PublicID,string RequestTypePublicID,string RequestTypeName,string? WorkflowPublicID,int? WorkflowVersion,string RequesterPublicID,string Title,string Description,string Status,int? CurrentStepOrder,DateTime CreatedAt,DateTime? SubmittedAt,DateTime? CompletedAt);
+public sealed record RequestStep(int StepOrder,string Name,string ApproverPublicID,string Status);
+public sealed record DecisionInfo(int StepOrder,string Name,string ActorPublicID,string Decision,string? Comment,DateTime CreatedAt);
+public sealed record AuditEntry(string? ActorPublicID,string EntityType,string Action,JsonElement? OldValues,JsonElement? NewValues,DateTime CreatedAt,string? EntityPublicID);
+public sealed record MutationResult(JsonElement Result,bool Replayed);
+public sealed record WorkflowDetails(WorkflowInfo Workflow, IReadOnlyList<WorkflowStep> Steps);
+public sealed record RequestDetails(RequestInfo Request, IReadOnlyList<RequestStep> Steps, IReadOnlyList<DecisionInfo> Decisions);

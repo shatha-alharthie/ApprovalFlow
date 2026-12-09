@@ -1,0 +1,88 @@
+@base = https://localhost:7149
+@adminToken = {{$processEnv AF_ADMIN_TOKEN}}
+@requesterToken = {{$processEnv AF_REQUESTER_TOKEN}}
+@approverToken = {{$processEnv AF_APPROVER_TOKEN}}
+@auditorToken = {{$processEnv AF_AUDITOR_TOKEN}}
+@password = {{$processEnv AF_LOCAL_PASSWORD}}
+@refreshToken = {{$processEnv AF_REFRESH_TOKEN}}
+@typeId = {{$processEnv AF_TYPE_ID}}
+@workflowId = {{$processEnv AF_WORKFLOW_ID}}
+@requestId = {{$processEnv AF_REQUEST_ID}}
+@approverId = {{$processEnv AF_APPROVER_ID}}
+
+### Liveness
+GET {{base}}/health
+
+### Login (set AF_LOCAL_PASSWORD outside source control)
+POST {{base}}/api/auth/login
+Content-Type: application/json
+
+{"username":"admin","password":"{{password}}"}
+
+### My user details
+GET {{base}}/api/auth/me
+Authorization: Bearer {{adminToken}}
+
+### Create type (supply a UUID in AF_OP_KEY and preserve it only for an exact retry)
+POST {{base}}/api/request-types
+Authorization: Bearer {{adminToken}}
+Idempotency-Key: {{$processEnv AF_OP_KEY}}
+Content-Type: application/json
+
+{"code":"PURCHASE","name":"Purchase request"}
+
+### Create workflow version (new key)
+POST {{base}}/api/request-types/{{typeId}}/workflows
+Authorization: Bearer {{adminToken}}
+Idempotency-Key: {{$processEnv AF_OP_KEY}}
+Content-Type: application/json
+
+{"name":"Purchase approval"}
+
+### Add stage (new key)
+POST {{base}}/api/workflows/{{workflowId}}/steps
+Authorization: Bearer {{adminToken}}
+Idempotency-Key: {{$processEnv AF_OP_KEY}}
+Content-Type: application/json
+
+{"stepOrder":1,"name":"Manager approval","approverPublicID":"{{approverId}}"}
+
+### Publish (new key)
+POST {{base}}/api/workflows/{{workflowId}}/publish
+Authorization: Bearer {{adminToken}}
+Idempotency-Key: {{$processEnv AF_OP_KEY}}
+
+### Create draft (new key)
+POST {{base}}/api/requests
+Authorization: Bearer {{requesterToken}}
+Idempotency-Key: {{$processEnv AF_OP_KEY}}
+Content-Type: application/json
+
+{"typePublicID":"{{typeId}}","title":"Equipment","description":"Demo only"}
+
+### Submit (new key)
+POST {{base}}/api/requests/{{requestId}}/submit
+Authorization: Bearer {{requesterToken}}
+Idempotency-Key: {{$processEnv AF_OP_KEY}}
+
+### Approve (new key)
+POST {{base}}/api/requests/{{requestId}}/approve
+Authorization: Bearer {{approverToken}}
+Idempotency-Key: {{$processEnv AF_OP_KEY}}
+Content-Type: application/json
+
+{"expectedStepOrder":1,"comment":"Approved"}
+
+### Request details
+GET {{base}}/api/requests/{{requestId}}
+Authorization: Bearer {{requesterToken}}
+
+### Audit logs
+GET {{base}}/api/audit-logs?offset=0&pageSize=50
+Authorization: Bearer {{auditorToken}}
+
+### Rotate token (never automatically retry)
+POST {{base}}/api/auth/refresh
+Content-Type: application/json
+
+{"refreshToken":"{{refreshToken}}"}

@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="ApprovalFlow.API/ApprovalFlow.API.csproj" />
+  <Project Path="ApprovalFlow.BLL/ApprovalFlow.BLL.csproj" />
+  <Project Path="ApprovalFlow.DAL/ApprovalFlow.DAL.csproj" />
+  <Project Path="ApprovalFlow.IntegrationTests/ApprovalFlow.IntegrationTests.csproj" />
+  <Project Path="ApprovalFlow.UnitTests/ApprovalFlow.UnitTests.csproj" />
+</Solution>
